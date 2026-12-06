@@ -132,13 +132,139 @@ answer = qa_system.answer_question("What is AI?")
 
 ---
 
+## 🔑 API Reference: Key Functions
+
+### The 4 Main Functions You Need
+
+#### 1. Create System
+```python
+from wiki_qa_model import WikiQASystem
+
+qa_system = WikiQASystem()
+```
+**Use:** Initialize the QA system (once at startup)
+
+#### 2. Load Documentation
+```python
+qa_system.index_documents({
+    "Database_Guide": "Troubleshooting database issues...",
+    "Deployment_Guide": "How to deploy safely...",
+    "Incident_Response": "Steps for handling incidents..."
+})
+```
+**Use:** Load all your wiki/runbook documents (once after creating system)
+
+#### 3. Train on Incidents
+```python
+qa_system.train_scorer(
+    questions=["Database timeout", "API latency high"],
+    documents=["Database_Guide", "Performance_Guide"],
+    labels=[1, 1],  # 1=relevant, 0=not relevant
+    epochs=5,
+    learning_rate=0.001
+)
+```
+**Use:** Train on labeled question-document pairs (initial + fine-tuning)
+
+#### 4. Answer Questions
+```python
+result = qa_system.answer_question("Why is my database slow?", top_k=3)
+
+print(result["answer"])         # The extracted answer
+print(result["confidence"])     # Confidence score (0-1)
+print(result["context_used"])   # Which docs were used
+```
+**Use:** Get answers during incidents (called many times)
+
+---
+
+### Save & Load Models
+
+```python
+# Save trained model
+qa_system.save_scorer("my_model.pt")
+
+# Later: Load previously trained model
+qa_system.load_scorer("my_model.pt")
+```
+
+---
+
+### All Functions Quick Reference
+
+| Function | Purpose | Returns |
+|----------|---------|---------|
+| `WikiQASystem()` | Create system | QA system object |
+| `index_documents(dict)` | Load documentation | Stores internally |
+| `train_scorer(q, d, l, epochs, lr)` | Train on incidents | Prints progress |
+| `answer_question(str, top_k)` | Answer a question | Dict: answer, confidence, context |
+| `save_scorer(str)` | Save trained weights | Saves to disk |
+| `load_scorer(str)` | Load trained weights | Loads from disk |
+
+### Component Functions
+
+**DocumentChunker:**
+```python
+chunker = DocumentChunker(chunk_size=384, overlap=128)
+chunks = chunker.chunk_text(large_document)
+```
+
+**DocumentEmbedder:**
+```python
+embedder = DocumentEmbedder()
+embeddings = embedder.encode(["text1", "text2"])
+```
+
+**SimpleVectorStore:**
+```python
+store = SimpleVectorStore()
+store.add_documents(docs, embeddings)
+results = store.retrieve(query_embedding, k=5)
+```
+
+---
+
+### Common Workflow Examples
+
+**Initial Setup:**
+```python
+sys = WikiQASystem()
+sys.index_documents(oncall_docs)
+sys.train_scorer(q1, d1, l1, epochs=5)
+sys.save_scorer("v1.pt")
+```
+
+**Use During Incidents:**
+```python
+sys = WikiQASystem()
+sys.index_documents(oncall_docs)
+sys.load_scorer("v1.pt")
+answer = sys.answer_question("What's wrong?")
+```
+
+**Fine-Tune on New Data:**
+```python
+sys.load_scorer("v1.pt")
+sys.train_scorer(
+    all_q,  # Old + new questions
+    all_d,  # Old + new docs
+    all_l,  # Old + new labels
+    epochs=2,
+    learning_rate=0.0001  # Lower for fine-tuning
+)
+sys.save_scorer("v2.pt")
+```
+
+---
+
 ## 📖 Documentation
 
 ### Understanding the Code
 
-- **[WEIGHTS_EXPLAINED.md](WEIGHTS_EXPLAINED.md)** - What are neural network weights and how they're updated
-- **[ARCHITECTURE_EXPLAINED.md](ARCHITECTURE_EXPLAINED.md)** - Why network has 768→128→64→1 structure
+- **[WEIGHTS_EXPLAINED.md](WEIGHTS_EXPLAINED.md)** - What are neural network weights and how they're updated during training
+- **[ARCHITECTURE_EXPLAINED.md](ARCHITECTURE_EXPLAINED.md)** - Why network has 768→128→64→1 structure and hyperparameter choices
 - **[SEQUENTIAL_EXPLAINED.md](SEQUENTIAL_EXPLAINED.md)** - How `nn.Sequential` passes data through layers
+- **[HOW_MODEL_KNOWS_ACCURACY.md](HOW_MODEL_KNOWS_ACCURACY.md)** - How the model knows if it's accurate through the loss function
 
 ### High-Level Concepts
 
