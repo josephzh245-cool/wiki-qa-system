@@ -1,0 +1,9 @@
+1. Match the Strategy to Your Data & Queries
+
+Chunking / Indexing Strategy How It Works Best Used When...
+Fixed / Recursive Character Splits text by paragraphs, sentences, and words up to a target token/character limit with overlap. You need a fast, general-purpose baseline for unstructured prose or articles.
+Document-Specific / Structural Splits along natural boundaries like Markdown headers (#, ##), HTML tags, or code functions. Documents have clear formatting where each section covers a distinct subtopic.
+
+Semantic Chunking Uses an embedding model to detect sharp drops in semantic similarity between adjacent sentences and splits where the topic shifts. Documents cover multiple unrelated topics without clear structural headers.
+Parent-Document / Multi-Representation Indexes small chunks or LLM summaries for precise search, but retrieves the entire parent document (or larger section) for the LLM. Questions require broad context to answer, and you are using a long-context LLM.
+Hierarchical (RAPTOR) Recursively clusters and summarizes chunks into a multi-level tree of abstractions. Users ask both granular fact lookups and high-level synthesis questions across many files.

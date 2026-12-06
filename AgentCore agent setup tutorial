@@ -1,0 +1,34 @@
+This tutorial walks through building, deploying, and operating a production-ready customer care AI agent using Amazon Bedrock AgentCore (0:20).
+
+1. Project & Local Agent Setup (00:50–14:39)
+
+• Use Case: Build an agentic RAG customer support bot for a fictional telecom company ("Loki Phones") using an FAQ CSV file (0:50).
+• Stack: Uses uv for Python package management (8:35), Hugging Face for sentence-transformer embeddings (11:45), Groq (gpt-oss) for LLM inference (6:10), FAISS for vector search (12:58), and LangChain/LangGraph to build the local agent with FAQ search and query reformulation tools (12:34).
+
+2. AWS Setup & Agent Deployment (14:40–37:45)
+
+• Environment & IAM: Covers creating an AWS account (14:53), installing AWS CLI v2 (16:57), creating an IAM user/group with Bedrock, AgentCore, and CodeBuild permissions (18:54), and running aws configure (22:40).
+• AgentCore Runtime: Wraps the local agent with BedrockAgentCoreApp and an @app.entrypoint function (26:42). Using the CLI (agentcore configure and agentcore launch) (29:12), the agent is containerized via Docker/ECR and deployed to AWS (30:54), where it can be queried via agentcore invoke (33:09).
+
+3. Adding Short-Term & Long-Term Memory (37:46–50:00)
+
+Why MemorY?
+
+- Multi-turn convo (short-term memory)
+- Long term memory:
+  the agent remembers details across separate threads and days—such as a user's preferred language, past issues, or account tier—without forcing the customer to repeat themselves.
+
+Memory is essential in Amazon Bedrock AgentCore because LLMs and serverless agent runtimes are stateless by default—without memory, an agent treats every user message as a brand-new conversation.
+
+• Memory Configuration: Creates a memory resource in AgentCore with a 99-day retention period and enables Summarization and Semantic Memory extraction strategies (37:45).
+• LangGraph Integration: Connects the agent to AWS memory using AgentCoreMemorySaver (short-term session state via checkpointer) (45:08), AgentCoreMemoryStore (cross-thread recall via store) (46:12), and custom pre/post-model middleware hooks to inject past context and save new interactions (46:42).
+
+3.5 AgentCore memory here:
+
+In the context of the tutorial, it is the cloud environment that takes the local LangGraph script you wrote and runs it at scale behind an addressable API endpoint.
+
+4. Production Operations & Governance (50:01–57:24)
+
+• Observability & Evaluations: Demonstrates inspecting execution trajectories, latency breakdowns, CPU/memory metrics, CloudWatch Logs Insights, and built-in/custom evaluators to debug errors (35:59).
+• Identity, Gateways & Policies: Explains inbound/outbound OAuth authentication (Identity) (52:29), built-in tools (Browser, Code Interpreter) (53:33), connecting external REST APIs or MCP servers (Gateways) (55:14), and enforcing business guardrails like refund thresholds (Policies) (55:41).
+• Challenge: Concludes with an announcement for a community challenge offering $250 in AWS credits to the top 20 submissions (57:01).

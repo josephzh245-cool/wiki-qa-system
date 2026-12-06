@@ -1,0 +1,8 @@
+1. Multiple query technique
+
+2. Rag fushion
+
+RAG Fusion (0:28:20 – 0:33:57) is a query translation technique that builds directly on Multi-Query by adding a Reciprocal Rank Fusion (RRF) step to re-rank and score retrieved documents before passing them to the LLM (29:21).
+Which ever appears the most will then be sent back and then reused there very important stuff there
+
+3. .

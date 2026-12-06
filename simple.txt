@@ -1,0 +1,31 @@
+
+Building an AI system here 
+
+Input and output guardrail: 
+
+-> can use a classfier to tune out bad stuff, like prompt injection and 
+
+- Text-calssificaiotn model to detect prompt injections important stuff there intersting as well 
+- Semantic juding -
+
+
+2. Scope vaildation : (relevant or not here important here) and then 
+
+3. A few key thigns here :
+
+
+Embedded token here :"
+- And then here is the code that actulaly mattered 
+How do we store this here ? Very interesitng question here 
+- Semantic caching : Hwo do we know which one to retrieve frmo cache (specific to the user)
+
+
+CDC:
+Change Data Capture (CDC): When policy documents update, CDC events trigger targeted re-indexing of the affected chunks in the vector database (e.g., Qdrant, Pinecone, Chroma) and selectively invalidate outdated entries in the semantic cache (18:08).
+
+This will be imporatnt going forward here and will be good that will be done in the often good stuff 
+
+
+LLM router (Intelligent out-of-box )
+
+- 
