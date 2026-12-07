@@ -141,21 +141,21 @@ for epoch in range(5):
     # Create batch of 4 samples
     input_data = torch.randn(4, 768)
     true_labels = torch.tensor([1.0, 0.0, 1.0, 0.0])  # Ground truth
-    
+
     # Forward pass: make predictions
     predicted = network(input_data).squeeze()
-    
+
     # Calculate loss: how wrong were we?
     loss = criterion(predicted, true_labels)
-    
+
     # Print progress
     preds = predicted.detach().numpy()
     print(f"{epoch+1:5} | {preds[0]:.3f} | {preds[1]:.3f} | {preds[2]:.3f} | {preds[3]:.3f} | {loss:.4f}")
-    
+
     # Backward pass: calculate gradients
     optimizer.zero_grad()
     loss.backward()
-    
+
     # Update: adjust weights based on loss
     optimizer.step()
 
@@ -163,6 +163,7 @@ print("\n✓ Loss decreased - Model learned!")
 ```
 
 **Output would look like:**
+
 ```
 Epoch | Pred1 | Pred2 | Pred3 | Pred4 | Loss
 ------|-------|-------|-------|-------|-------
@@ -176,6 +177,7 @@ Epoch | Pred1 | Pred2 | Pred3 | Pred4 | Loss
 ```
 
 Notice:
+
 - **Pred1 and Pred3** (should be 1.0) → Increasing: 0.52 → 0.89 ✓
 - **Pred2 and Pred4** (should be 0.0) → Decreasing: 0.48 → 0.14 ✓
 - **Loss** (accuracy metric) → Decreasing: 0.72 → 0.31 ✓
@@ -191,32 +193,32 @@ Notice:
 
 for epoch in range(epochs):  # Train multiple times through data
     total_loss = 0
-    
+
     for batch in loader:  # Process each batch
         optimizer.zero_grad()
-        
+
         # STEP 1: Make predictions
         scores = self.scorer(batch["question_embedding"], batch["doc_embedding"])
         # scores: [0.6, 0.3, 0.8, 0.2, ...]
         # What the model thinks (0-1 relevance)
-        
+
         # STEP 2: Compare to ground truth
         loss = criterion(scores, batch["label"])
         # batch["label"]: [1, 0, 1, 0, ...]
         # What's actually true
-        # 
+        #
         # loss tells us: "How different are predictions from truth?"
         # - Low loss: predictions match truth ✓
         # - High loss: predictions don't match truth ✗
-        
+
         # STEP 3: Calculate how to improve
         loss.backward()  # "Which weights caused this error?"
-        
+
         # STEP 4: Adjust weights based on loss
         optimizer.step()  # "Change weights to reduce loss"
-        
+
         total_loss += loss.item()
-    
+
     # Print progress
     avg_loss = total_loss / len(loader)
     print(f"Epoch {epoch+1}/{epochs} - Loss: {avg_loss:.4f}")
@@ -230,6 +232,7 @@ for epoch in range(epochs):  # Train multiple times through data
 ```
 
 **Key Points:**
+
 1. **Loss is calculated** using ground truth labels
 2. **Loss tells the model** how wrong it was
 3. **Gradients are computed** from loss
@@ -243,12 +246,14 @@ for epoch in range(epochs):  # Train multiple times through data
 ### They're Different Things
 
 **Loss (Training):**
+
 - Measured during training
 - Used to update weights
 - Specific number: 0.45
 - Lower is better
 
 **Accuracy (Testing):**
+
 - Measured on new data
 - Shows real-world performance
 - Percentage: 92%
@@ -315,15 +320,15 @@ for epoch in range(5):
     for incident in incidents:
         # Model predicts relevance
         pred = model(incident["question"], incident["doc"])
-        
+
         # Compare to ground truth
         loss = criterion(pred, incident["label"])
-        
+
         print(f"Incident: {incident['question']}")
         print(f"  Predicted: {pred:.2f}")
         print(f"  Truth: {incident['label']}")
         print(f"  Loss: {loss:.4f}")
-        
+
         # Update weights
         loss.backward()
         optimizer.step()
@@ -429,15 +434,15 @@ optimizer.step()  # Adjusts weights to reduce loss
 
 ## Summary
 
-| Concept | Meaning |
-|---------|---------|
-| **Loss** | Number measuring how wrong the model was |
-| **Low Loss** | Model made good predictions |
-| **High Loss** | Model made bad predictions |
-| **Decreasing Loss** | Model is learning |
-| **Loss Function** | Calculates how accurate the model is |
-| **Gradient** | Direction to adjust weights (from loss) |
-| **Optimizer** | Uses gradients to update weights |
+| Concept             | Meaning                                  |
+| ------------------- | ---------------------------------------- |
+| **Loss**            | Number measuring how wrong the model was |
+| **Low Loss**        | Model made good predictions              |
+| **High Loss**       | Model made bad predictions               |
+| **Decreasing Loss** | Model is learning                        |
+| **Loss Function**   | Calculates how accurate the model is     |
+| **Gradient**        | Direction to adjust weights (from loss)  |
+| **Optimizer**       | Uses gradients to update weights         |
 
 ---
 
